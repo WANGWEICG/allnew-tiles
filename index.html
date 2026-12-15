@@ -610,8 +610,12 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
 /* ===== Four sizes ===== */
 .size-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
 .size-card{background:var(--surface);border:1px solid var(--line);padding:24px 22px;display:flex;flex-direction:column}
-.size-shape-box{height:158px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:20px}
-.size-shape{background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.size-shape-box{height:158px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:20px;overflow:hidden}
+/* Tile height is a fraction (--hf = tile height mm / 298) of the fixed
+   box height, width follows from aspect-ratio, so the four shapes keep
+   true relative proportions and can never overflow the card at any
+   breakpoint, whatever the box height is set to. */
+.size-shape{height:calc(var(--hf,1)*94%);width:auto;flex:none;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .size-card .dim{font-family:var(--mono);font-size:25px;font-weight:600;line-height:1.15}
 .size-card .dim small{font-size:12px;color:var(--muted)}
 .size-card .code-prefix{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin-top:5px}
@@ -651,7 +655,7 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
   .inquiry-size{display:grid;grid-template-columns:1fr 1fr}
   .inquiry-size button{width:100%}
 }
-@media(max-width:380px){.size-grid{grid-template-columns:1fr}.size-shape-box{height:130px}}
+@media(max-width:380px){.size-grid{grid-template-columns:1fr}}
 /* 147x300 must render landscape everywhere: cells follow the grid track
    (300 wide x 147 tall), never the old square aspect-ratio. */
 .floor .cell{aspect-ratio:auto;min-width:0;min-height:0;position:relative}
@@ -675,16 +679,13 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
 .floor .cell{position:absolute;overflow:hidden}
 .floor .cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ruler .ticks{background-repeat:repeat-x}
-/* size-comparison shapes: one shared px-per-mm scale, smaller on phones
-   so the 298 square still fits its box without overflowing the card */
-.size-shape{width:var(--sw)}
+/* size-comparison shapes scale from the box height via --hf (see
+   .size-shape above); no fixed px widths to fall out of sync */
 @media(max-width:720px){
-  .size-shape{width:var(--swm)}
   /* slightly larger sticky preview than the old 272px so tile/grout
      proportions read clearly, still leaving a tappable control window */
   .sim-preview .stage{max-width:min(100%,302px)}
 }
-@media(max-width:380px){.size-shape{width:min(var(--sw),120px)}}
 /* preset thumbnails are miniature paved floors, rendered with the
    same millimetre geometry as the main simulator (see presetThumb):
    a fixed-size frame keeps every card the same height, and the floor
@@ -736,13 +737,143 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
   #sim-scene{grid-template-columns:repeat(3,1fr)}
   #sim-scene button{min-height:46px;font-size:13.5px}
 }
+
+/* ============================================================
+   Shorter page: quick entry, folded secondary sections,
+   tabbed simulator controls, phone bottom bar.
+   Core sections (simulator / colours / sizes / calculator /
+   inquiry) stay open; secondary content folds behind a clear
+   expand toggle. Nothing is removed.
+   ============================================================ */
+section{padding:64px 0 6px}
+.sec-head{margin-bottom:26px}
+/* hero quick entry */
+.quick{margin-top:34px;border-top:1px solid var(--ink);padding-top:20px}
+.quick-title{font-family:"Noto Serif TC",serif;font-size:23px;font-weight:900;letter-spacing:.08em;margin-bottom:14px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.quick-btn{position:relative;display:block;border:1px solid var(--line);background:var(--surface);padding:18px 18px 20px;text-decoration:none;transition:border-color .2s}
+.quick-btn:hover{border-color:var(--ink)}
+.quick-btn .q-num{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--accent);display:block}
+.quick-btn b{font-family:"Noto Serif TC",serif;font-size:22px;letter-spacing:.05em;display:block;margin:7px 0 5px}
+.quick-btn .q-sub{font-size:13px;line-height:1.65;color:var(--muted);display:block;padding-right:24px}
+.quick-btn .q-arrow{position:absolute;right:16px;bottom:14px;font-size:18px;font-weight:700}
+.quick-btn.quick-main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.quick-btn.quick-main .q-sub{color:#b9b4a6}
+/* fold toggles */
+.fold-toggle{width:100%;display:flex;align-items:center;gap:14px;background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px 2px;font-size:15px;font-weight:800;letter-spacing:.03em;color:var(--ink);text-align:left;min-height:54px}
+.fold-toggle .fold-label{flex:1;line-height:1.5}
+.fold-toggle .fold-icon{flex:none;width:30px;height:30px;border:1px solid var(--ink);display:grid;place-items:center;font-size:16px;font-weight:700;transition:background .2s,color .2s}
+.fold-toggle:hover .fold-icon,.fold-toggle[aria-expanded="true"] .fold-icon{background:var(--ink);color:var(--bg)}
+.fold-body{padding-top:20px}
+.fold-body[hidden]{display:none}
+.sim-presets{margin-bottom:16px}
+.sim-presets .fold-toggle{border:1px solid var(--line);background:var(--bg);padding:11px 14px}
+.sim-presets .fold-body{padding-top:14px}
+.panel .fold-toggle{font-size:14.5px}
+.panel .fold-body{padding-top:8px}
+/* simulator control tabs */
+.sim-tabs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);margin-bottom:18px}
+.sim-tab{background:transparent;border:0;border-radius:0;padding:12px 4px;font-weight:900;font-size:14.5px;letter-spacing:.04em;color:var(--muted);min-height:50px}
+.sim-tab+.sim-tab{border-left:1px solid var(--line)}
+.sim-tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.sim-panel[hidden]{display:none}
+.sim-panel>label:first-child{margin-top:0}
+/* colour detail: hidden until a tile is tapped */
+.detail[hidden]{display:none}
+.detail-close{float:right;background:transparent;border:1px solid #6d6a75;color:#fff;border-radius:0;padding:8px 14px;font-weight:800;font-size:13px;min-height:40px;margin-left:12px}
+.detail-close:hover{border-color:#fff}
+.tile-card.sel .tile-meta{border-top:3px solid var(--accent)}
+.tile-card.sel .tile-imgwrap{outline:3px solid var(--accent);outline-offset:-3px}
+/* back to top */
+.to-top{display:none;position:fixed;right:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:61;width:48px;height:48px;border-radius:50%;border:1px solid var(--ink);background:var(--surface);color:var(--ink);font-size:19px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.to-top.show{display:block}
+/* phone bottom quick bar */
+.bottombar{display:none}
+@media(max-width:860px){
+  .bottombar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .bottombar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:8px 2px 7px;text-decoration:none;font-weight:900;font-size:15px;letter-spacing:.14em;color:var(--muted)}
+  .bottombar a small{font-family:var(--mono);font-size:8.5px;font-weight:500;letter-spacing:.22em}
+  .bottombar a.active{color:var(--ink)}
+  .bottombar a.active::before{content:"";position:absolute;top:-1px;left:20%;right:20%;height:3px;background:var(--accent)}
+  body{padding-bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast{bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .to-top{right:12px;bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+/* phones: one-row nav, compact hero, 3-across colour grid */
+@media(max-width:720px){
+  :root{--nav-h:55px}
+  .nav-in{flex-wrap:nowrap;height:54px;padding:0;gap:10px}
+  .logo-text{display:none}
+  .logo-mark{width:34px;height:34px}
+  .nav-links{order:0;flex:none;margin-left:auto;display:flex;border-top:0;gap:0}
+  .nav-links a{padding:10px 8px;font-size:13.5px;white-space:nowrap}
+  section{padding:42px 0 2px}
+  .sec-head{padding-top:18px;margin-bottom:16px}
+  .sec-head p{font-size:14.5px;line-height:1.75;margin-top:8px}
+  .kicker{margin-bottom:9px}
+  .hero{padding-top:16px;display:flex;flex-direction:column}
+  /* quick entry sits right under the hero copy on phones,
+     before the tile mosaic, so it is reachable without scrolling */
+  .hero-grid{display:contents}
+  .hero-copy{order:1;padding-top:26px}
+  .quick{order:2}
+  .hero-visual{order:3;margin-top:26px}
+  .hero-logo{margin-bottom:14px}
+  .hero-logo img{width:50px;height:50px}
+  h1{font-size:45px;margin-top:12px}
+  h1 .thin{margin-top:14px}
+  .hero p.lead{font-size:15px;line-height:1.8;margin-top:16px}
+  .hero-nums{grid-template-columns:repeat(4,1fr);margin-top:24px}
+  .hero-nums>div{padding:10px 6px 2px 0}
+  .hero-nums dt{font-size:8.5px;letter-spacing:.1em}
+  .hero-nums dd{font-size:21px}
+  .hero-nums dd small{font-size:10.5px;margin-left:2px}
+  .quick{margin-top:26px;padding-top:16px}
+  .quick-title{font-size:20px;margin-bottom:11px}
+  .quick-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .quick-btn{padding:14px 14px 16px;min-height:108px}
+  .quick-btn b{font-size:19px;margin:5px 0 4px}
+  .quick-btn .q-sub{font-size:12px;line-height:1.55}
+  .quick-btn .q-arrow{right:12px;bottom:10px}
+  .fold-toggle{font-size:14.5px;min-height:52px}
+  .fold-body{padding-top:16px}
+  /* sizes: tighter cards, same true proportions */
+  .size-card{padding:14px 12px}
+  .size-shape-box{height:100px;margin-bottom:12px}
+  .size-card .dim{font-size:18px}
+  .size-facts{margin-top:10px;padding-top:9px;gap:5px}
+  .size-card p{font-size:12.5px;line-height:1.65;margin:10px 0 12px}
+  .size-card .btn{padding:10px 6px;font-size:13.5px;min-height:44px}
+  /* colours: all 9 in a 3x3 grid, detail on tap */
+  .gallery{grid-template-columns:repeat(3,1fr);gap:16px 10px}
+  .tile-meta{padding:8px 1px 0;margin-top:8px}
+  .tile-meta .code{font-size:11px;letter-spacing:0}
+  .tile-meta .cname{font-size:13px;margin-top:1px}
+  .tile-meta .desc{display:none}
+  .tile-meta .pick{font-size:10.5px;margin-top:5px;padding-top:0;letter-spacing:0}
+  .detail{margin-top:22px}
+  /* simulator */
+  .sim{padding:16px}
+  .sim-tab{font-size:13.5px;min-height:48px}
+  .sim-tabs{margin-bottom:14px}
+  /* spec + inquiry */
+  .panel{padding:20px 18px}
+  .calc-out div{padding:10px 14px}
+  .inquiry{padding:22px 18px}
+  footer{padding:36px 0 26px}
+}
+@media(max-width:380px){
+  .gallery{grid-template-columns:repeat(3,1fr)}
+  .nav-links a{padding:10px 6px;font-size:13px}
+}
 </style>
+
 </head>
 <body>
 <header class="nav"><div class="wrap nav-in">
   <a class="logo" href="#top" aria-label="ALLNEW 全新磁磚">
     <img class="logo-mark" src="assets/img-aeaa353518.png" alt="ALLNEW 全新磁磚公司 Logo">
-    ALLNEW 全新磁磚
+    <span class="logo-text">ALLNEW 全新磁磚</span>
   </a>
   <nav class="nav-links" aria-label="頁面導覽">
     <a href="#colors">顏色</a><a href="#sim">鋪貼模擬</a><a href="#audience" class="hide-m">給誰看</a><a href="#spec">規格・計算</a><a href="#inquiry">詢價清單</a>
@@ -766,10 +897,6 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
         <div><dt>顏色 COLOURS</dt><dd>09<small>色</small></dd></div>
         <div><dt>類別 CLASS</dt><dd>Ib<small>止滑</small></dd></div>
       </dl>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="#colors">看全部 9 色 <span aria-hidden="true">↓</span></a>
-        <a class="btn btn-ghost" href="#sim">先試鋪貼效果</a>
-      </div>
     </div>
     <div class="hero-visual" aria-label="順風與追風九色磚面拼貼">
       <figure><img src="assets/img-5626897a5e.jpg" alt="順風系列 AN30301 雲霧白，板岩流紋表面"><figcaption>AN30301</figcaption></figure>
@@ -784,10 +911,21 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
       <div class="wide"><b>流紋 × 霧面</b><span>四種尺寸、同類別，混鋪也成立</span></div>
     </div>
   </div>
+  <nav class="quick" aria-label="快速入口">
+    <div class="quick-title">想先看什麼？</div>
+    <div class="quick-grid">
+      <a class="quick-btn quick-main" href="#sim"><span class="q-num">01</span><b>鋪貼模擬</b><span class="q-sub">24 個場景，主磚配磚混搭試鋪</span><span class="q-arrow" aria-hidden="true">→</span></a>
+      <a class="quick-btn" href="#colors"><span class="q-num">02</span><b>9 種顏色</b><span class="q-sub">順風 5 色・追風 4 色，品號對照</span><span class="q-arrow" aria-hidden="true">→</span></a>
+      <a class="quick-btn" href="#sizes"><span class="q-num">03</span><b>尺寸規格</b><span class="q-sub">4 種尺寸・厚 9 mm・共 36 個品號</span><span class="q-arrow" aria-hidden="true">→</span></a>
+      <a class="quick-btn" href="#spec"><span class="q-num">04</span><b>用量・詢價</b><span class="q-sub">算片數與箱數，整理詢價清單</span><span class="q-arrow" aria-hidden="true">→</span></a>
+    </div>
+  </nav>
 </div>
 
 <section class="wrap" aria-labelledby="cmp-h">
   <div class="sec-head"><div><div class="kicker">01 — TWO SERIES</div><h2 id="cmp-h">順風與追風，差在哪？</h2><p>兩系列規格相同，差別只在表面。選磚先選性格，再選顏色。</p></div></div>
+  <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="compare-body" data-open-label="展開看兩系列的表面差異與搭配提示" data-close-label="收起兩系列介紹"><span class="fold-label">展開看兩系列的表面差異與搭配提示</span><span class="fold-icon" aria-hidden="true">＋</span></button>
+  <div class="fold-body" id="compare-body" hidden>
   <div class="compare">
     <article class="series-card">
       <div class="top"><h3>順風系列</h3><span class="tag">板岩流紋 ・ 5 色</span></div>
@@ -814,6 +952,7 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
       </div>
     </article>
   </div>
+  </div>
 </section>
 
 
@@ -821,28 +960,28 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
   <div class="sec-head"><div><div class="kicker">02 — FOUR SIZES</div><h2 id="size-h">四種尺寸，同一組顏色</h2><p>9 個顏色、四種尺寸、厚度都是 9 mm，共 36 個品號。下方磚形依實際比例縮小（147×300 為橫式長方形），先看比例感，再點進鋪貼模擬試效果。</p></div></div>
   <div class="size-grid">
     <article class="size-card">
-      <div class="size-shape-box"><div class="size-shape" style="--sw:148px;--swm:96px;aspect-ratio:298/298;background-image:url(assets/img-f55041dc69.jpg)" role="img" aria-label="298×298mm 正方形磚形示意，岩灰磚面"></div></div>
+      <div class="size-shape-box"><div class="size-shape" style="--hf:1;aspect-ratio:298/298;background-image:url(assets/img-f55041dc69.jpg)" role="img" aria-label="298×298mm 正方形磚形示意，岩灰磚面"></div></div>
       <div class="dim">298×298 <small>mm</small></div><div class="code-prefix">尺寸代碼 3030</div>
       <div class="size-facts"><div><span>每箱</span><b>14 片</b></div><div><span>每箱約鋪</span><b>1.24 m²</b></div><div><span>厚度</span><b>9 mm</b></div></div>
       <p>接近 30 公分見方的主力尺寸，排磚俐落、大面積節奏清楚，騎樓、廣場與陽台都常用。</p>
       <button class="btn btn-ghost" type="button" data-size-jump="3030">用 298×298 試鋪</button>
     </article>
     <article class="size-card">
-      <div class="size-shape-box"><div class="size-shape" style="--sw:73px;--swm:47px;aspect-ratio:147/147;background-image:url(assets/img-fb9969bab2.jpg)" role="img" aria-label="147×147mm 小正方形磚形示意，暖米駝磚面"></div></div>
+      <div class="size-shape-box"><div class="size-shape" style="--hf:.4933;aspect-ratio:147/147;background-image:url(assets/img-fb9969bab2.jpg)" role="img" aria-label="147×147mm 小正方形磚形示意，暖米駝磚面"></div></div>
       <div class="dim">147×147 <small>mm</small></div><div class="code-prefix">尺寸代碼 1515</div>
       <div class="size-facts"><div><span>每箱</span><b>48 片</b></div><div><span>每箱約鋪</span><b>1.04 m²</b></div><div><span>厚度</span><b>9 mm</b></div></div>
       <p>小尺寸縫隙較密，腳感上的止滑輔助更明顯，適合浴室周邊、陽台與需要細密拼貼的角落。</p>
       <button class="btn btn-ghost" type="button" data-size-jump="1515">用 147×147 試鋪</button>
     </article>
     <article class="size-card">
-      <div class="size-shape-box"><div class="size-shape" style="--sw:98px;--swm:64px;aspect-ratio:198/198;background-image:url(assets/img-937ee05763.jpg)" role="img" aria-label="198×198mm 正方形磚形示意，砂岩米磚面"></div></div>
+      <div class="size-shape-box"><div class="size-shape" style="--hf:.6644;aspect-ratio:198/198;background-image:url(assets/img-937ee05763.jpg)" role="img" aria-label="198×198mm 正方形磚形示意，砂岩米磚面"></div></div>
       <div class="dim">198×198 <small>mm</small></div><div class="code-prefix">尺寸代碼 2020</div>
       <div class="size-facts"><div><span>每箱</span><b>32 片</b></div><div><span>每箱約鋪</span><b>1.25 m²</b></div><div><span>厚度</span><b>9 mm</b></div></div>
       <p>介於大、小尺寸之間，比例沉穩又不失細節，玄關、走道與中小型空間很好拿捏。</p>
       <button class="btn btn-ghost" type="button" data-size-jump="2020">用 198×198 試鋪</button>
     </article>
     <article class="size-card">
-      <div class="size-shape-box"><div class="size-shape" style="--sw:148px;--swm:96px;aspect-ratio:300/147;background-image:url(assets/img-7383d839c1.jpg)" role="img" aria-label="147×300mm 橫式長方形磚形示意，霧灰磚面"></div></div>
+      <div class="size-shape-box"><div class="size-shape" style="--hf:.4933;aspect-ratio:300/147;background-image:url(assets/img-7383d839c1.jpg)" role="img" aria-label="147×300mm 橫式長方形磚形示意，霧灰磚面"></div></div>
       <div class="dim">147×300 <small>mm</small></div><div class="code-prefix">尺寸代碼 1530 ・ 橫式</div>
       <div class="size-facts"><div><span>每箱</span><b>24 片</b></div><div><span>每箱約鋪</span><b>1.06 m²</b></div><div><span>厚度</span><b>9 mm</b></div></div>
       <p>橫式長形最有方向感，可做工字錯縫或交錯排列；想做人字等特殊排法，請先與施工方確認排磚與損耗。</p>
@@ -862,9 +1001,10 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
   </div>
   <div class="gallery" id="gallery"></div>
 
-  <div class="detail" id="detail" aria-live="polite">
+  <div class="detail" id="detail" aria-live="polite" hidden>
     <img class="big" id="d-img" src="assets/img-5626897a5e.jpg" alt="">
     <div>
+      <button class="detail-close" id="d-close" type="button">收起詳情 ↑</button>
       <div style="font-weight:900;letter-spacing:.14em;font-size:13px;color:#b9b4ff" id="d-series">順風系列 ・ 板岩流紋</div>
       <h3><span id="d-code">AN30301</span> <span id="d-name" style="font-size:22px">雲霧白</span></h3>
       <div class="sub" id="d-desc"></div>
@@ -891,60 +1031,19 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
   <div class="sec-head"><div><div class="kicker">04 — PAVING PREVIEW</div><h2 id="sim-h">鋪貼模擬</h2><p>主磚加配磚自由混搭，順風與追風也能一起鋪。換尺寸、鋪法、跳色比例、填縫、二十四個場景與光線，以寫實透視先感受站在空間裡看地面的樣子；地面均勻受光、沒有影子干擾，專心看磚色與鋪法；選好的組合可以直接加入詢價清單，也能下載示意圖傳給客戶。</p></div></div>
   <div class="sim">
     <div class="sim-presets">
-      <label>推薦搭配・一鍵套用</label>
-      <div class="preset-grid" id="sim-presets"></div>
+      <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="preset-body" data-open-label="推薦搭配・一鍵套用（展開看 6 組）" data-close-label="推薦搭配・一鍵套用（收起）"><span class="fold-label">推薦搭配・一鍵套用（展開看 6 組）</span><span class="fold-icon" aria-hidden="true">＋</span></button>
+      <div class="fold-body" id="preset-body" hidden>
+        <div class="preset-grid" id="sim-presets"></div>
+      </div>
     </div>
     <div class="sim-main">
       <div class="sim-controls">
-        <label>磚的尺寸</label>
-        <div class="seg" id="sim-size">
-          <button type="button" data-size="3030" aria-pressed="true">298×298</button>
-          <button type="button" data-size="1515" aria-pressed="false">147×147</button>
-          <button type="button" data-size="2020" aria-pressed="false">198×198</button>
-          <button type="button" data-size="1530" aria-pressed="false">147×300 橫式</button>
+        <div class="sim-tabs" role="tablist" aria-label="模擬設定分頁">
+          <button class="sim-tab" type="button" role="tab" data-simtab="scene" aria-selected="true">場景</button>
+          <button class="sim-tab" type="button" role="tab" data-simtab="size" aria-selected="false">尺寸・鋪法</button>
+          <button class="sim-tab" type="button" role="tab" data-simtab="color" aria-selected="false">顏色・填縫</button>
         </div>
-        <div class="picked-name" id="sim-size-name"></div>
-        <label>主磚顏色</label>
-        <div class="swatches labeled" id="sim-main-swatches"></div>
-        <div class="picked-name" id="sim-main-name"></div>
-        <label>配磚顏色（跳色／圍邊／分區）</label>
-        <div class="swatches labeled" id="sim-sub-swatches"></div>
-        <div class="picked-name" id="sim-sub-name"></div>
-        <label for="sim-ratio">跳色比例（配磚佔比）</label>
-        <div class="ratio-row">
-          <input type="range" id="sim-ratio" min="0" max="50" step="5" value="25">
-          <output id="sim-ratio-out" for="sim-ratio">25%</output>
-        </div>
-        <div class="ratio-note" id="sim-ratio-note">0% 是單色全鋪；比例越高，配磚出現得越密。</div>
-        <label>鋪法</label>
-        <div class="seg" id="sim-pattern">
-          <button type="button" data-pattern="grid" aria-pressed="true">正鋪</button>
-          <button type="button" data-pattern="offset" aria-pressed="false">工字錯縫</button>
-          <button type="button" data-pattern="diag" aria-pressed="false">斜鋪 45°</button>
-          <button type="button" data-pattern="checker" aria-pressed="false">棋盤格</button>
-          <button type="button" data-pattern="border" aria-pressed="false">邊框式</button>
-          <button type="button" data-pattern="zone" aria-pressed="false">分區</button>
-        </div>
-        <label>順風流紋方向</label>
-        <div class="seg" id="sim-direction">
-          <button type="button" data-direction="same" aria-pressed="false">全場同向</button>
-          <button type="button" data-direction="alternate" aria-pressed="true">交錯方向</button>
-        </div>
-        <label>填縫寬度</label>
-        <div class="seg" id="sim-grout-width">
-          <button type="button" data-width="3" aria-pressed="false">3 mm</button>
-          <button type="button" data-width="5" aria-pressed="true">5 mm</button>
-          <button type="button" data-width="8" aria-pressed="false">8 mm</button>
-        </div>
-        <label>填縫顏色</label>
-        <div class="seg" id="sim-grout">
-          <button type="button" data-grout="#f4f2ee" data-grout-name="白" aria-pressed="false"><span class="dot" style="background:#f4f2ee"></span>白</button>
-          <button type="button" data-grout="#e8e2d4" data-grout-name="米白" aria-pressed="false"><span class="dot" style="background:#e8e2d4"></span>米白</button>
-          <button type="button" data-grout="#c9bda6" data-grout-name="米灰" aria-pressed="true"><span class="dot" style="background:#c9bda6"></span>米灰</button>
-          <button type="button" data-grout="#b9b7b2" data-grout-name="淺灰" aria-pressed="false"><span class="dot" style="background:#b9b7b2"></span>淺灰</button>
-          <button type="button" data-grout="#55525c" data-grout-name="深灰" aria-pressed="false"><span class="dot" style="background:#55525c"></span>深灰</button>
-          <button type="button" data-grout="#232228" data-grout-name="黑" aria-pressed="false"><span class="dot" style="background:#232228"></span>黑</button>
-        </div>
+        <div class="sim-panel" data-simpanel="scene">
         <label>場景氛圍（共 24 個）</label>
         <div class="seg" id="sim-scene">
           <div class="scene-group">住宅 RESIDENTIAL</div>
@@ -976,6 +1075,60 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
           <button type="button" data-scene="hsr" aria-pressed="false">高鐵站大廳</button>
           <button type="button" data-scene="lounge" aria-pressed="false">社區交誼廳</button>
           <button type="button" data-scene="parking" aria-pressed="false">地下停車場</button>
+        </div>
+        </div>
+        <div class="sim-panel" data-simpanel="size" hidden>
+        <label>磚的尺寸</label>
+        <div class="seg" id="sim-size">
+          <button type="button" data-size="3030" aria-pressed="true">298×298</button>
+          <button type="button" data-size="1515" aria-pressed="false">147×147</button>
+          <button type="button" data-size="2020" aria-pressed="false">198×198</button>
+          <button type="button" data-size="1530" aria-pressed="false">147×300 橫式</button>
+        </div>
+        <div class="picked-name" id="sim-size-name"></div>
+        <label>鋪法</label>
+        <div class="seg" id="sim-pattern">
+          <button type="button" data-pattern="grid" aria-pressed="true">正鋪</button>
+          <button type="button" data-pattern="offset" aria-pressed="false">工字錯縫</button>
+          <button type="button" data-pattern="diag" aria-pressed="false">斜鋪 45°</button>
+          <button type="button" data-pattern="checker" aria-pressed="false">棋盤格</button>
+          <button type="button" data-pattern="border" aria-pressed="false">邊框式</button>
+          <button type="button" data-pattern="zone" aria-pressed="false">分區</button>
+        </div>
+        <label>順風流紋方向</label>
+        <div class="seg" id="sim-direction">
+          <button type="button" data-direction="same" aria-pressed="false">全場同向</button>
+          <button type="button" data-direction="alternate" aria-pressed="true">交錯方向</button>
+        </div>
+        </div>
+        <div class="sim-panel" data-simpanel="color" hidden>
+        <label>主磚顏色</label>
+        <div class="swatches labeled" id="sim-main-swatches"></div>
+        <div class="picked-name" id="sim-main-name"></div>
+        <label>配磚顏色（跳色／圍邊／分區）</label>
+        <div class="swatches labeled" id="sim-sub-swatches"></div>
+        <div class="picked-name" id="sim-sub-name"></div>
+        <label for="sim-ratio">跳色比例（配磚佔比）</label>
+        <div class="ratio-row">
+          <input type="range" id="sim-ratio" min="0" max="50" step="5" value="25">
+          <output id="sim-ratio-out" for="sim-ratio">25%</output>
+        </div>
+        <div class="ratio-note" id="sim-ratio-note">0% 是單色全鋪；比例越高，配磚出現得越密。</div>
+        <label>填縫寬度</label>
+        <div class="seg" id="sim-grout-width">
+          <button type="button" data-width="3" aria-pressed="false">3 mm</button>
+          <button type="button" data-width="5" aria-pressed="true">5 mm</button>
+          <button type="button" data-width="8" aria-pressed="false">8 mm</button>
+        </div>
+        <label>填縫顏色</label>
+        <div class="seg" id="sim-grout">
+          <button type="button" data-grout="#f4f2ee" data-grout-name="白" aria-pressed="false"><span class="dot" style="background:#f4f2ee"></span>白</button>
+          <button type="button" data-grout="#e8e2d4" data-grout-name="米白" aria-pressed="false"><span class="dot" style="background:#e8e2d4"></span>米白</button>
+          <button type="button" data-grout="#c9bda6" data-grout-name="米灰" aria-pressed="true"><span class="dot" style="background:#c9bda6"></span>米灰</button>
+          <button type="button" data-grout="#b9b7b2" data-grout-name="淺灰" aria-pressed="false"><span class="dot" style="background:#b9b7b2"></span>淺灰</button>
+          <button type="button" data-grout="#55525c" data-grout-name="深灰" aria-pressed="false"><span class="dot" style="background:#55525c"></span>深灰</button>
+          <button type="button" data-grout="#232228" data-grout-name="黑" aria-pressed="false"><span class="dot" style="background:#232228"></span>黑</button>
+        </div>
         </div>
       </div>
       <div class="sim-preview">
@@ -1018,6 +1171,8 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
 
 <section class="wrap" id="audience" aria-labelledby="aud-h">
   <div class="sec-head"><div><div class="kicker">05 — FOR EVERY READER</div><h2 id="aud-h">不同身分，看不同的重點</h2><p>同一組磚，設計師看顏色、營造看規格、公部門看文件。這一區把每種人最在意的事分開講清楚。</p></div></div>
+  <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="aud-body" data-open-label="展開看設計師・消費者・營造・公部門各自的重點" data-close-label="收起身分重點"><span class="fold-label">展開看設計師・消費者・營造・公部門各自的重點</span><span class="fold-icon" aria-hidden="true">＋</span></button>
+  <div class="fold-body" id="aud-body" hidden>
   <div class="tabs" role="tablist" aria-label="依身分切換">
     <button class="tab" role="tab" data-aud="designer" aria-selected="true">設計師</button>
     <button class="tab" role="tab" data-aud="consumer" aria-selected="false">一般消費者</button>
@@ -1025,10 +1180,13 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
     <button class="tab" role="tab" data-aud="public" aria-selected="false">公部門</button>
   </div>
   <div class="aud-panel" id="aud-panel"></div>
+  </div>
 </section>
 
 <section class="wrap" aria-labelledby="scene-h">
   <div class="sec-head"><div><div class="kicker">06 — WHERE IT FITS</div><h2 id="scene-h">常見應用場景</h2><p>止滑透心磚的主場在「會碰水、人來人往」的地面。以下是最常見的指定場景：</p></div></div>
+  <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="scenes-body" data-open-label="展開看 8 個常見應用場景" data-close-label="收起應用場景"><span class="fold-label">展開看 8 個常見應用場景</span><span class="fold-icon" aria-hidden="true">＋</span></button>
+  <div class="fold-body" id="scenes-body" hidden>
   <div class="scenes">
     <div class="scene s1"><b>騎樓 ・ 人行道</b><span>雨天止滑、耐磨耗</span></div>
     <div class="scene s2"><b>廣場 ・ 中庭</b><span>大面積正鋪、深淺分區</span></div>
@@ -1039,6 +1197,7 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
     <div class="scene s7"><b>衛浴外區 ・ 更衣區</b><span>濕區周邊的止滑銜接</span></div>
     <div class="scene s8"><b>社區公設</b><span>兩系列混鋪做空間分區</span></div>
   </div>
+  </div>
 </section>
 
 <section class="wrap" id="spec" aria-labelledby="spec-h">
@@ -1047,6 +1206,8 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
     <div class="panel">
       <h3>共同規格</h3>
       <p class="hint">四種尺寸、厚度皆 9 mm。每箱片數如下；單片重量等其他出貨規格，請向全新磁磚索取正式規格書確認，本頁不臆測。</p>
+      <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="spec-body" data-open-label="展開詳細規格表與複製規格文字" data-close-label="收起詳細規格表"><span class="fold-label">展開詳細規格表與複製規格文字</span><span class="fold-icon" aria-hidden="true">＋</span></button>
+      <div class="fold-body" id="spec-body" hidden>
       <table class="spec">
         <tr><th>品牌</th><td><span style="display:inline-flex;align-items:center;gap:10px;vertical-align:middle"><img class="spec-logo" src="assets/img-aeaa353518.png" alt="ALLNEW 全新磁磚 Logo"> ALLNEW 全新磁磚</span></td></tr>
         <tr><th>系列</th><td>順風系列（AN）・ 追風系列（PL）</td></tr>
@@ -1061,6 +1222,7 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
         <button class="btn btn-primary" id="copy-spec" type="button" style="min-height:46px;padding:10px 18px;font-size:14px">複製規格文字</button>
       </div>
       <p class="hint" style="margin-top:10px">複製後可直接貼進圖說、估價單或採購規格欄位，再補上你選的顏色編號。</p>
+      </div>
     </div>
     <div class="panel">
       <h3>用量計算機</h3>
@@ -1116,6 +1278,14 @@ html.js [data-reveal].in{animation:revealUp .7s cubic-bezier(.2,.6,.2,1) both}
   <div class="footer-brand"><img src="assets/img-aeaa353518.png" alt="ALLNEW 全新磁磚公司 Logo"><span><b style="color:var(--ink);font-size:15px">ALLNEW 全新磁磚</b><br>順風系列 / 追風系列 ・ 四種尺寸（298×298、147×147、198×198、147×300 mm）・ 厚 9 mm ・ Ib 類止滑透心石英磚</span></div>
   <span>提醒：磁磚屬窯燒製品，不同批號會有合理色差；照片受螢幕與光線影響，顏色請以實品樣磚為準，訂購時請註明編號並同批一次買足。</span>
 </div></footer>
+
+<nav class="bottombar" aria-label="快速跳區">
+  <a href="#sim" data-bar="sim"><small>SIMULATE</small>模擬</a>
+  <a href="#colors" data-bar="colors"><small>COLOURS</small>顏色</a>
+  <a href="#spec" data-bar="spec"><small>SPEC</small>規格</a>
+  <a href="#inquiry" data-bar="inquiry"><small>INQUIRY</small>詢價</a>
+</nav>
+<button class="to-top" id="to-top" type="button" aria-label="回到頂部">↑</button>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -1192,7 +1362,7 @@ function renderGallery(filter){
     var b=document.createElement('button');b.type='button';b.className='tile-card';
     b.setAttribute('aria-label','查看 '+t.code+' '+t.name);
     b.innerHTML='<span class="tile-imgwrap" style="display:block;overflow:hidden"><img src="'+t.img+'" alt="'+t.code+' '+t.name+' 磚面" loading="lazy"></span><div class="tile-meta"><div class="code">'+t.code+'</div><div class="cname">'+t.name+' ・ '+(t.series==='shunfeng'?'順風':'追風')+'</div><div class="desc">'+t.surface+'</div><div class="pick">四種尺寸品號・看大圖 →</div></div>';
-    b.addEventListener('click',function(){showDetail(t);document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'nearest'});});
+    b.addEventListener('click',function(){showDetail(t);gallery.querySelectorAll('.tile-card').forEach(function(x){x.classList.remove('sel');});b.classList.add('sel');var d=document.getElementById('detail');d.hidden=false;d.scrollIntoView({behavior:'smooth',block:'start'});});
     gallery.appendChild(b);
   });
 }
@@ -4212,5 +4382,63 @@ document.documentElement.classList.add('js');
   targets.forEach(function(el){io.observe(el);});
 })();
 </script>
+<script>
+/* Shorter-page navigation: fold toggles, simulator tabs,
+   bottom-bar highlighting, back-to-top. Pure show/hide —
+   no simulator or inquiry state is touched. */
+(function(){
+  document.querySelectorAll('.fold-toggle').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var body=document.getElementById(btn.getAttribute('aria-controls'));
+      var wasOpen=btn.getAttribute('aria-expanded')==='true';
+      btn.setAttribute('aria-expanded',String(!wasOpen));
+      if(body){body.hidden=wasOpen;}
+      var label=btn.querySelector('.fold-label'),icon=btn.querySelector('.fold-icon');
+      if(label){label.textContent=wasOpen?btn.dataset.openLabel:btn.dataset.closeLabel;}
+      if(icon){icon.textContent=wasOpen?'＋':'－';}
+    });
+  });
+  var simTabs=document.querySelectorAll('.sim-tab');
+  simTabs.forEach(function(tab){
+    tab.addEventListener('click',function(){
+      simTabs.forEach(function(x){x.setAttribute('aria-selected',x===tab?'true':'false');});
+      document.querySelectorAll('.sim-panel').forEach(function(p){
+        p.hidden=p.dataset.simpanel!==tab.dataset.simtab;
+      });
+    });
+  });
+  var dClose=document.getElementById('d-close');
+  if(dClose){dClose.addEventListener('click',function(){
+    document.getElementById('detail').hidden=true;
+    document.querySelectorAll('.tile-card.sel').forEach(function(x){x.classList.remove('sel');});
+    document.getElementById('colors').scrollIntoView({behavior:'smooth',block:'start'});
+  });}
+  var toTop=document.getElementById('to-top');
+  var barLinks=document.querySelectorAll('.bottombar a');
+  var zones=[['sizes','spec'],['colors','colors'],['sim','sim'],['spec','spec'],['inquiry','inquiry']];
+  var ticking=false;
+  function onScroll(){
+    ticking=false;
+    var y=window.scrollY||window.pageYOffset;
+    if(toTop){toTop.classList.toggle('show',y>window.innerHeight);}
+    var probe=y+window.innerHeight*0.38,current=null;
+    zones.forEach(function(z){
+      var el=document.getElementById(z[0]);
+      if(el&&el.getBoundingClientRect().top+y<=probe){current=z[1];}
+    });
+    barLinks.forEach(function(a){a.classList.toggle('active',a.dataset.bar===current);});
+  }
+  window.addEventListener('scroll',function(){
+    if(!ticking){ticking=true;window.requestAnimationFrame(onScroll);}
+  },{passive:true});
+  window.addEventListener('resize',onScroll);
+  onScroll();
+  if(toTop){toTop.addEventListener('click',function(){
+    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  });}
+})();
+</script>
 </body>
+
 </html>
