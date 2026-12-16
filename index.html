@@ -866,6 +866,25 @@ section{padding:64px 0 6px}
   .gallery{grid-template-columns:repeat(3,1fr)}
   .nav-links a{padding:10px 6px;font-size:13px}
 }
+
+/* engineering cases */
+.cases-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.cases-stats div{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:16px;text-align:center}
+.cases-stats b{display:block;font-size:30px;line-height:1.1;color:var(--accent)}
+.cases-stats span{font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+.cases-filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cases-filters button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;min-height:40px}
+.cases-filters button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.cases-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+@media(max-width:640px){.cases-grid{grid-template-columns:1fr}}
+.case-card{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);overflow:hidden}
+.case-card .ph{aspect-ratio:16/10;background:linear-gradient(135deg,var(--surface2),var(--line));overflow:hidden}
+.case-card .ph img{width:100%;height:100%;object-fit:cover}
+.case-card .bd{padding:14px 16px}
+.case-card h3{margin:0 0 4px;font-size:17px}
+.case-card p{margin:2px 0;font-size:13.5px;color:var(--muted)}
+.case-card .tag{display:inline-block;background:var(--surface2);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;margin-bottom:8px}
+.cases-more{margin-top:16px;text-align:center}
 </style>
 
 </head>
@@ -1252,9 +1271,23 @@ section{padding:64px 0 6px}
 </section>
 
 
+
+<section class="wrap" id="cases" aria-labelledby="cases-h">
+  <div class="sec-head"><div><div class="kicker">08 — ENGINEERING CASES</div><h2 id="cases-h">工程實績</h2><p>永晟實業股份有限公司供貨實績，從桃園到高雄，住宅大樓到燃氣廠廠房都有我們的磚。點地區或產品篩選，先看離你最近的案場。</p></div></div>
+  <div class="cases-stats">
+    <div><b id="cs-count">16+</b><span>合作案場</span></div>
+    <div><b id="cs-cities">6</b><span>涵蓋縣市</span></div>
+    <div><b id="cs-floors">29 樓</b><span>最高案場</span></div>
+  </div>
+  <div class="cases-filters" id="cases-city" role="group" aria-label="依地區篩選實績"></div>
+  <div class="cases-filters" id="cases-cat" role="group" aria-label="依產品篩選實績"></div>
+  <div class="cases-grid" id="cases-grid"></div>
+  <div class="cases-more"><button class="btn btn-ghost" id="cases-more" type="button">展開全部實績</button></div>
+</section>
+
 <section class="wrap" id="inquiry" aria-labelledby="inq-h">
   <div class="inquiry">
-    <div class="kicker" style="color:#b9b4ff">08 — INQUIRY LIST</div>
+    <div class="kicker" style="color:#b9b4ff">09 — INQUIRY LIST</div>
     <h2 id="inq-h">把喜歡的顏色，整理成詢價清單</h2>
     <p>先選尺寸，再點選你要的顏色（可複選，也可切換尺寸繼續加不同尺寸），再按「複製詢價文字」，把清單貼到 LINE、Email 或估價需求裡傳給全新磁磚，就能一次問齊價格與庫存，不用來回對編號。</p>
     <div class="inquiry-size-label">詢價尺寸</div>
@@ -4437,6 +4470,56 @@ document.documentElement.classList.add('js');
     var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
   });}
+})();
+</script>
+
+<script>
+(function(){
+  var FALLBACK=[{"name": "合遠-豐興", "city": "桃園市", "address": "桃園市中壢區新生路2段233巷24號", "delivered": "114/07", "scale": "3棟15樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-01.jpg"}, {"name": "延龍-慢慢莊園", "city": "桃園市", "address": "桃園市楊梅區楊湖路3段915號", "delivered": "114/03", "scale": "1棟15樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-02.jpg"}, {"name": "亞昕國原-喜徠登", "city": "桃園市", "address": "桃園市中壢區高鐵北路1段青昇路交叉口", "delivered": "114/02-114/07", "scale": "4棟17樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-03.jpg"}, {"name": "根基萬華直興段", "city": "桃園市", "address": "桃園市中壢區新生路2段233巷24號", "delivered": "114/07", "scale": "1棟21樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-04.jpg"}, {"name": "大陸工程-洲際段-豐筳案", "city": "台中市", "address": "台中市北屯區四平路/昌平路交叉口", "delivered": "114/07-114/08", "scale": "1棟20樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-05.jpg"}, {"name": "宏普建設-宏普陽明", "city": "台北市", "address": "台北市北投區文林北路175巷8號對面", "delivered": "114/08-114/09", "scale": "2棟14樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-06.jpg"}, {"name": "同興營造", "city": "新北市", "address": "新北市板橋區華江一路280-279號", "delivered": "114/08-114/09", "scale": "2棟19樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-07.jpg"}, {"name": "瑞助營造-宏築信義", "city": "桃園市", "address": "桃園市中壢區新生路2段233巷24號", "delivered": "114/07", "scale": "3棟24樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-08.jpg"}, {"name": "泰嘉建設-水晴川", "city": "台南市", "address": "台南市安南區生態街永續十八街", "delivered": "113年", "scale": "1棟15樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-09.jpg"}, {"name": "福懋建設-楠梓加昌案", "city": "高雄市", "address": "高雄市楠梓區加昌路", "delivered": "114年", "scale": "1棟29樓", "product": "4.5*9.5 外牆馬賽克", "category": "馬賽克", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-10.jpg"}, {"name": "永信建設-大昌段-澄光", "city": "高雄市", "address": "高雄市仁武區赤德街60號", "delivered": "113年", "scale": "1棟24樓", "product": "6*22.7 外牆二丁掛(石英透心)", "category": "石英透心", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-11.jpg"}, {"name": "永信建設-保成案-繪上城", "city": "高雄市", "address": "高雄市鳳山區和成路/鳳南一路", "delivered": "113年", "scale": "4棟15樓", "product": "6*22.7 外牆二丁掛(石英透心)", "category": "石英透心", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-12.jpg"}, {"name": "芳崗建設-澄品", "city": "高雄市", "address": "高雄市仁武區仁勇路502號", "delivered": "107年", "scale": "1棟23樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-13.jpg"}, {"name": "華雄建設-華雄天地", "city": "高雄市", "address": "高雄市仁武區赤德街110號", "delivered": "113年", "scale": "2棟29樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-14.jpg"}, {"name": "中鼎工程 CTCI-興達港燃氣廠工程", "city": "高雄市", "address": "高雄市永安區興達路", "delivered": "114年", "scale": "一期機組廠房", "product": "4.5*14.5 外牆磚", "category": "外牆磚", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-15.jpg"}, {"name": "全誠建設-遠見峰悅", "city": "高雄市", "address": "高雄市楠梓區大學南路1382號", "delivered": "113年", "scale": "4棟24樓", "product": "6*22.7 外牆二丁掛", "category": "二丁掛", "photo_url": "https://yjlwyplxmwyeoraovgmy.supabase.co/storage/v1/object/public/case-images/seed/case-16.jpg"}];
+  var data=FALLBACK,city="全部",cat="全部",expanded=false;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function uniq(key){var seen={},out=[];data.forEach(function(c){if(c[key]&&!seen[c[key]]){seen[c[key]]=1;out.push(c[key])}});return out}
+  function filters(){
+    function build(id,vals,cur,set){
+      var el=document.getElementById(id);
+      el.innerHTML=["全部"].concat(vals).map(function(v){
+        return '<button type="button" data-v="'+esc(v)+'" aria-pressed="'+(v===cur)+'">'+esc(v)+'</button>';
+      }).join("");
+      Array.prototype.forEach.call(el.querySelectorAll("button"),function(b){
+        b.onclick=function(){set(b.getAttribute("data-v"));expanded=false;filters();render()};
+      });
+    }
+    build("cases-city",uniq("city"),city,function(v){city=v});
+    build("cases-cat",uniq("category"),cat,function(v){cat=v});
+  }
+  function stats(){
+    document.getElementById("cs-count").textContent=data.length+"+";
+    document.getElementById("cs-cities").textContent=uniq("city").length;
+    var max=0;data.forEach(function(c){var m=String(c.scale||"").match(/(\d+)\s*樓/);if(m)max=Math.max(max,+m[1])});
+    document.getElementById("cs-floors").textContent=max?max+" 樓":"—";
+  }
+  function render(){
+    var list=data.filter(function(c){return (city==="全部"||c.city===city)&&(cat==="全部"||c.category===cat)});
+    var show=expanded?list:list.slice(0,4);
+    document.getElementById("cases-grid").innerHTML=show.map(function(c){
+      return '<article class="case-card"><div class="ph">'
+        +(c.photo_url?'<img loading="lazy" src="'+esc(c.photo_url)+'" alt="'+esc(c.name)+' 案場照片" onerror="this.remove()">':'')
+        +'</div><div class="bd"><span class="tag">'+esc(c.category||"")+'・'+esc(c.city||"")+'</span>'
+        +'<h3>'+esc(c.name)+'</h3><p>'+esc(c.address||"")+'</p>'
+        +'<p>交貨日期：'+esc(c.delivered||"-")+'　案場規模：'+esc(c.scale||"-")+'</p>'
+        +'<p>使用產品：'+esc(c.product||"-")+'</p></div></article>';
+    }).join("")||'<p>此篩選目前沒有案場。</p>';
+    var btn=document.getElementById("cases-more");
+    btn.style.display=list.length>4?"":"none";
+    btn.textContent=expanded?"收起實績":"展開全部實績（共 "+list.length+" 筆）";
+  }
+  document.getElementById("cases-more").onclick=function(){expanded=!expanded;render()};
+  filters();stats();render();
+  fetch("https://yjlwyplxmwyeoraovgmy.supabase.co/rest/v1/cases?select=*&order=sort_order.asc,created_at.desc",{
+    headers:{apikey:"sb_publishable_gI9TD-7wzeYuKYGm-3v0XQ_SSmVtdKO",Authorization:"Bearer sb_publishable_gI9TD-7wzeYuKYGm-3v0XQ_SSmVtdKO"}
+  }).then(function(r){return r.ok?r.json():null}).then(function(rows){
+    if(rows&&rows.length){data=rows;filters();stats();render()}
+  }).catch(function(){});
 })();
 </script>
 </body>
