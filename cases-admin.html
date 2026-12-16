@@ -36,6 +36,13 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);bor
 .sheet .item .txt{flex:1}.sheet .item h3{margin:0 0 8px;font-size:20px}
 .sheet .item p{margin:3px 0;font-size:16px}
 .sheet .item img{width:280px;height:170px;object-fit:cover;flex:none}
+
+#modal-bg{position:fixed;inset:0;background:rgba(20,18,30,.55);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
+#modal-bg.show{display:flex}
+#modal{background:#fff;border-radius:18px;padding:24px 20px;max-width:420px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+#modal-msg{font-size:17px;font-weight:700;line-height:1.6;margin:0 0 20px;white-space:pre-wrap}
+#modal .row{margin-top:0}
+#modal .btn{flex:1;min-height:54px;font-size:16px}
 </style>
 </head>
 <body>
@@ -189,19 +196,29 @@ function startEdit(id){
   if(c.photo_url){var img=$("photo-preview");img.src=c.photo_url;img.style.display="block"}
   $("cancel-edit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
 }
+function askConfirm(text){
+  return new Promise(function(resolve){
+    var bg=$("modal-bg");$("modal-msg").textContent=text;bg.classList.add("show");
+    function done(v){bg.classList.remove("show");$("modal-ok").onclick=null;$("modal-cancel").onclick=null;bg.onclick=null;resolve(v)}
+    $("modal-ok").onclick=function(){done(true)};
+    $("modal-cancel").onclick=function(){done(false)};
+    bg.onclick=function(e){if(e.target===bg)done(false)};
+  });
+}
 function del(id){
   var c=cases.filter(function(x){return x.id===id})[0];
-  if(!confirm("確定刪除「"+(c?c.name:"")+"」？"))return;
+  askConfirm("確定刪除「"+(c?c.name:"")+"」？").then(function(ok){if(!ok)return;
   sb.from("cases").delete().eq("id",id).then(function(r){
     if(r.error){msg("list-msg","刪除失敗："+r.error.message,"err");return}
     msg("list-msg","已刪除。","ok");load();
   });
+  });
 }
-$("seed-btn").onclick=function(){
+$("seed-btn").onclick=async function(){
   var existing={};cases.forEach(function(c){existing[c.name+"|"+(c.address||"")]=true});
   var todo=SEED.map(function(s,i){return{s:s,i:i}}).filter(function(x){return !existing[x.s.name+"|"+(x.s.address||"")]});
   if(!todo.length){msg("list-msg","內建實績已全部匯入，沒有需要補的。","ok");return}
-  if(!confirm("將補入 "+todo.length+" 筆尚未匯入的實績（已存在的自動略過），確定？"))return;
+  if(!(await askConfirm("將補入 "+todo.length+" 筆尚未匯入的實績（已存在的自動略過），確定？")))return;
   msg("list-msg","匯入中，請稍候…","info");$("seed-btn").disabled=true;
   var chain=Promise.resolve();
   todo.forEach(function(x){
@@ -234,5 +251,14 @@ $("print-btn").onclick=function(){
   setTimeout(function(){window.print()},300);
 };
 </script>
+<div id="modal-bg" role="dialog" aria-modal="true">
+  <div id="modal">
+    <p id="modal-msg"></p>
+    <div class="row">
+      <button class="btn btn-ghost" id="modal-cancel" type="button">取消</button>
+      <button class="btn btn-primary" id="modal-ok" type="button">確定</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
